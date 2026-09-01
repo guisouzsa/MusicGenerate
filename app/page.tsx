@@ -241,32 +241,33 @@ export default function Home() {
         ref={navbarRef}
         className={`navbar-floating ${navbarVisible ? "is-visible" : "is-hidden"}`}
       >
-        <div className="nav-inner flex items-center justify-between gap-2 sm:gap-4 px-3 py-3 sm:px-4 md:px-8 md:py-5">
+        <div className="nav-inner flex items-center justify-between gap-3 sm:gap-6 px-3 py-3 sm:px-6 md:px-8 md:py-5">
           {/* Logo — escondida no mobile para dar espaço aos links e ao botão */}
           <a href="#" className="hidden sm:flex items-center shrink-0 select-none">
             <Wordmark className="text-xl md:text-2xl" />
           </a>
 
-          {/* Links — sempre visíveis, com scroll horizontal em telas pequenas */}
+          {/* Links — no mobile ocupam o espaço livre com scroll horizontal;
+              no desktop ficam centralizados entre a logo e o CTA */}
           <div
-            className="flex items-center gap-4 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none"
+            className="flex items-center gap-4 sm:gap-6 md:gap-8 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-1 sm:justify-center"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
-                className="text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
+                className="nav-link text-sm md:text-[15px] font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
               >
                 {l.label}
               </a>
             ))}
           </div>
 
-          {/* CTA — compacto no mobile, mas com tamanho legível */}
+          {/* CTA — compacto no mobile, com um pouco mais de respiro no desktop */}
           <a
             href="#preco"
-            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
+            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-3 py-2 sm:px-4 sm:py-2 md:px-5 md:py-2.5 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
           >
             <Icon name="music_note" className="text-[16px]" />
             <span>Criar</span>
@@ -879,6 +880,25 @@ export default function Home() {
       <style jsx global>{`
         .no-scrollbar::-webkit-scrollbar {
           display: none;
+        }
+        .nav-link {
+          position: relative;
+        }
+        .nav-link::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 100%;
+          bottom: -4px;
+          height: 2px;
+          border-radius: 999px;
+          background: currentColor;
+          opacity: 0;
+          transition: right 0.25s ease, opacity 0.25s ease;
+        }
+        .nav-link:hover::after {
+          right: 0;
+          opacity: 0.6;
         }
         .price-card-glow {
           animation: priceGlowPulse 4.5s ease-in-out infinite;
