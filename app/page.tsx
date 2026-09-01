@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 
 /* ── Ícone Material Symbols ─────────────────────────── */
@@ -27,27 +27,110 @@ function Icon({
   );
 }
 
-/* ── FAQ / Dúvidas Item ─────────────────────────────── */
+/* ── Logotipo em texto ──────────────────────────────── */
+function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-display font-bold tracking-tight text-on-surface select-none ${className}`}>
+      Faz Minha <span className="text-primary-container">Música</span>
+    </span>
+  );
+}
+
+/* ── Equalizador de fundo (Hero) ─────────────────────
+   Barras estáticas em posição, altura e delay — geradas
+   uma única vez, sem Math.random em render (evita
+   divergência entre SSR e client). ──────────────────── */
+const EQ_HEIGHTS = [
+  22, 38, 54, 30, 46, 62, 28, 50, 36, 58, 24, 44, 40, 60, 32, 48, 26, 56, 34,
+  42, 20, 52, 38, 46, 30, 60, 24, 42, 54, 36, 48, 28, 58, 32, 44, 40, 50, 22,
+  56, 34, 46, 26, 60, 38, 30, 52, 24, 44,
+];
+const EQ_DELAYS = EQ_HEIGHTS.map((_, i) => (i % 8) * 0.15);
+const EQ_DURATIONS = EQ_HEIGHTS.map((_, i) => 1.6 + (i % 5) * 0.22);
+
+function HeroEqualizer() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] md:h-[180px] overflow-hidden"
+      style={{
+        maskImage: "linear-gradient(to top, black, transparent)",
+        WebkitMaskImage: "linear-gradient(to top, black, transparent)",
+      }}
+    >
+      <div className="flex items-end justify-center gap-[3px] md:gap-1 h-full w-full px-2">
+        {EQ_HEIGHTS.map((h, i) => (
+          <span
+            key={i}
+            className="eq-bar w-[3px] md:w-[4px] rounded-full bg-primary/15"
+            style={
+              {
+                "--eq-h": `${h}%`,
+                animationDelay: `${EQ_DELAYS[i]}s`,
+                animationDuration: `${EQ_DURATIONS[i]}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
+
+      <style jsx global>{`
+        .eq-bar {
+          height: var(--eq-h);
+          transform-origin: bottom;
+          animation-name: eqPulse;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+        }
+        @keyframes eqPulse {
+          0%,
+          100% {
+            transform: scaleY(0.55);
+            opacity: 0.7;
+          }
+          50% {
+            transform: scaleY(1);
+            opacity: 1;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .eq-bar {
+            animation: none;
+            transform: scaleY(0.8);
+          }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+/* ── FAQ / Dúvidas Item — estilo editorial, sem card ── */
 function DuvidaItem({
   question,
   answer,
+  isFirst,
 }: {
   question: string;
   answer: string;
+  isFirst?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="bg-surface rounded-lg border border-outline-variant/40 soft-shadow overflow-hidden">
+    <div
+      className={`${
+        isFirst ? "border-t" : ""
+      } border-b border-outline-variant/30`}
+    >
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-6 py-5 text-left cursor-pointer group"
+        className="w-full flex items-start justify-between gap-6 py-6 text-left cursor-pointer group"
       >
-        <span className="text-base md:text-lg font-semibold text-on-surface group-hover:text-primary transition-colors pr-4">
+        <span className="text-lg md:text-xl font-semibold text-on-surface group-hover:text-primary transition-colors">
           {question}
         </span>
         <span
-          className={`text-primary-container text-[26px] shrink-0 transition-transform duration-300 ${
+          className={`shrink-0 mt-0.5 text-primary-container text-[24px] transition-transform duration-300 ${
             open ? "rotate-45" : ""
           }`}
         >
@@ -56,7 +139,7 @@ function DuvidaItem({
       </button>
       <div className={`faq-answer ${open ? "open" : ""}`}>
         <div>
-          <p className="text-base text-on-surface-variant px-6 pb-5 leading-relaxed">
+          <p className="text-base text-on-surface-variant pb-6 pr-8 md:pr-16 leading-relaxed">
             {answer}
           </p>
         </div>
@@ -70,7 +153,34 @@ function DuvidaItem({
    ════════════════════════════════════════════════════ */
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navbarVisible, setNavbarVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const navbarRef = useRef<HTMLElement>(null);
+
+  // Lógica de scroll: some ao rolar para baixo, reaparece ao rolar para cima
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY < 10) {
+        setNavbarVisible(true);
+        setLastScrollY(currentScrollY);
+        return;
+      }
+
+      if (currentScrollY > lastScrollY + 8) {
+        setNavbarVisible(false);
+      } else if (currentScrollY < lastScrollY - 8) {
+        setNavbarVisible(true);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
 
   const navLinks = [
     { href: "#como-funciona", label: "Como Funciona" },
@@ -82,7 +192,6 @@ export default function Home() {
 
   const closeMobile = () => setMobileMenuOpen(false);
 
-  // Drag com o mouse no carrossel
   const [isMouseDown, setIsMouseDown] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeftState, setScrollLeftState] = useState(0);
@@ -117,7 +226,6 @@ export default function Home() {
     }
   };
 
-  // Espaço reservado para imagens de depoimentos
   const printsFotos = [
     { id: 1, imagem: "" },
     { id: 2, imagem: "" },
@@ -129,22 +237,18 @@ export default function Home() {
 
   return (
     <>
-      {/* ══════════════ NAVBAR ══════════════ */}
-      <nav className="fixed top-0 w-full z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant/40">
-        <div className="max-w-[1280px] mx-auto px-6 h-24 md:h-28 flex items-center justify-between">
-          {/* Logo */}
-          <a href="#" className="flex items-center select-none py-2">
-            <Image
-              src="/LogoPrincipal.png"
-              alt="Faz Minha Música"
-              width={360}
-              height={100}
-              className="h-16 sm:h-20 md:h-24 w-auto object-contain"
-              priority
-            />
+      {/* ══════════════ NAVBAR FLUTUANTE ══════════════ */}
+      <nav
+        ref={navbarRef}
+        className={`navbar-floating ${navbarVisible ? "is-visible" : "is-hidden"}`}
+      >
+        <div className="nav-inner flex items-center justify-between px-6 py-4 md:px-8 md:py-5">
+          {/* Logo em texto */}
+          <a href="#" className="flex items-center select-none">
+            <Wordmark className="text-xl sm:text-2xl" />
           </a>
 
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-5">
             {navLinks.map((l) => (
               <a
                 key={l.href}
@@ -156,10 +260,9 @@ export default function Home() {
             ))}
           </div>
 
-          {/* CTA Unificado */}
           <a
             href="#preco"
-            className="hidden md:inline-flex bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-6 py-3 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
+            className="hidden md:inline-flex bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-4 py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
           >
             Criar Minha Música
           </a>
@@ -169,19 +272,19 @@ export default function Home() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Abrir menu"
           >
-            <Icon name={mobileMenuOpen ? "close" : "menu"} className="text-[32px]" />
+            <Icon name={mobileMenuOpen ? "close" : "menu"} className="text-[28px]" />
           </button>
         </div>
 
         {mobileMenuOpen && (
           <div className="md:hidden bg-surface border-b border-outline-variant/40 absolute w-full">
-            <div className="flex flex-col p-6 gap-5">
+            <div className="flex flex-col p-4 gap-3">
               {navLinks.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
                   onClick={closeMobile}
-                  className="text-sm font-semibold tracking-wide text-on-surface-variant"
+                  className="text-sm font-semibold tracking-wide text-on-surface-variant py-2"
                 >
                   {l.label}
                 </a>
@@ -189,7 +292,7 @@ export default function Home() {
               <a
                 href="#preco"
                 onClick={closeMobile}
-                className="bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-6 py-3 rounded-lg text-center"
+                className="bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-4 py-2.5 rounded-lg text-center"
               >
                 Criar Minha Música
               </a>
@@ -198,12 +301,12 @@ export default function Home() {
         )}
       </nav>
 
-      <main className="pt-24 md:pt-28">
+      <main className="pt-20 md:pt-24">
         {/* ══════════════ 1 · HERO ══════════════ */}
-        <section className="bg-background">
-          <div className="max-w-[1280px] mx-auto px-6 py-16 md:py-28 grid md:grid-cols-2 gap-12 items-center">
-            <div className="flex flex-col gap-6">
-              <h1 className="text-[32px] md:text-[48px] font-bold leading-tight tracking-tight text-on-surface">
+        <section className="relative bg-background overflow-hidden">
+          <div className="max-w-[1280px] mx-auto px-6 py-16 md:py-28 relative z-10">
+            <div className="flex flex-col gap-6 max-w-2xl">
+              <h1 className="font-display text-[34px] md:text-[56px] font-bold leading-[1.08] tracking-tight text-on-surface">
                 Transforme sentimentos
                 <br className="hidden md:block" /> em uma música{" "}
                 <span className="text-primary-container">única.</span>
@@ -223,20 +326,57 @@ export default function Home() {
                 </a>
               </div>
             </div>
+          </div>
 
-            {/* Imagem do Hero */}
-            <div className="rounded-xl overflow-hidden h-[320px] md:h-[480px] soft-shadow bg-surface-container flex items-center justify-center order-first md:order-last border border-outline-variant/30">
-              <Icon
-                name="headphones"
-                filled
-                className="text-[80px] text-primary-container/60"
-              />
+          {/* Animação de fundo — equalizador sutil */}
+          <HeroEqualizer />
+        </section>
+
+        {/* ══════════════ 2 · POR QUE UMA MÚSICA IMPORTA ══════════════ */}
+        <section className="bg-surface-container py-16 md:py-24">
+          <div className="max-w-[1280px] mx-auto px-6">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl md:text-[32px] font-semibold text-on-surface">
+                Por Que Uma Música Importa
+              </h2>
+              <p className="text-base text-on-surface-variant mt-3 leading-relaxed">
+                Uma música feita à medida vai além de um presente — é um gesto que marca para sempre.
+              </p>
+            </div>
+
+            <div className="mt-12 md:mt-16 grid md:grid-cols-3 gap-x-10 gap-y-10 max-w-5xl">
+              <div className="flex flex-col gap-2 border-l-2 border-primary-container/50 pl-5">
+                <h3 className="text-lg font-semibold text-on-surface">
+                  Para Declarar
+                </h3>
+                <p className="text-base text-on-surface-variant leading-relaxed">
+                  Palavras que ficam no papel nem sempre chegam ao coração. Uma música traduz o que você sente em melodia, com a voz de quem ama mais.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 border-l-2 border-primary-container/50 pl-5">
+                <h3 className="text-lg font-semibold text-on-surface">
+                  Para Homenagear
+                </h3>
+                <p className="text-base text-on-surface-variant leading-relaxed">
+                  Aniversários, formaturas, casamentos, nascimentos — cada data merece uma trilha sonora que conte a história de quem está sendo celebrado.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 border-l-2 border-primary-container/50 pl-5">
+                <h3 className="text-lg font-semibold text-on-surface">
+                  Para Comemorar
+                </h3>
+                <p className="text-base text-on-surface-variant leading-relaxed">
+                  Marcações especiais, conquistas ou simplesmente um "obrigado" — uma música é o presente que dura muito mais que qualquer objeto.
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ══════════════ 2 · COMO FUNCIONA ══════════════ */}
-        <section id="como-funciona" className="bg-surface-container py-16 md:py-24">
+        {/* ══════════════ 3 · COMO FUNCIONA ══════════════ */}
+        <section id="como-funciona" className="bg-surface py-16 md:py-24">
           <div className="max-w-[1280px] mx-auto px-6">
             <div className="text-center mb-12 md:mb-16">
               <h2 className="text-2xl md:text-[32px] font-semibold text-on-surface">
@@ -249,7 +389,6 @@ export default function Home() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8 mb-12">
-              {/* Passo 1 */}
               <div className="flex flex-col gap-4 bg-surface p-8 rounded-xl soft-shadow border border-white/80 hover:shadow-lg transition-shadow duration-300">
                 <div className="w-14 h-14 rounded-lg bg-primary-container/15 flex items-center justify-center">
                   <Icon name="quiz" filled className="text-[32px] text-primary-container" />
@@ -264,7 +403,6 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Passo 2 */}
               <div className="flex flex-col gap-4 bg-surface p-8 rounded-xl soft-shadow border border-white/80 hover:shadow-lg transition-shadow duration-300">
                 <div className="w-14 h-14 rounded-lg bg-primary-container/15 flex items-center justify-center">
                   <Icon name="music_note" filled className="text-[32px] text-primary-container" />
@@ -278,7 +416,6 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Passo 3 */}
               <div className="flex flex-col gap-4 bg-surface p-8 rounded-xl soft-shadow border border-white/80 hover:shadow-lg transition-shadow duration-300">
                 <div className="w-14 h-14 rounded-lg bg-primary-container/15 flex items-center justify-center">
                   <Icon name="mail" filled className="text-[32px] text-primary-container" />
@@ -293,7 +430,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* CTA Unificado */}
             <div className="flex justify-center">
               <a
                 href="#preco"
@@ -306,7 +442,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ══════════════ 3 · PROVA SOCIAL (SCROLL DE FOTOS) ══════════════ */}
+        {/* ══════════════ 4 · PROVA SOCIAL (SCROLL DE FOTOS) ══════════════ */}
         <section id="depoimentos" className="bg-background py-16 md:py-24 overflow-hidden">
           <div className="max-w-[1280px] mx-auto px-6">
             <div className="mb-10 text-center md:text-left">
@@ -318,9 +454,26 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Container com Setas Laterais Flutuantes Sem Fundo */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+              <div className="bg-surface rounded-xl p-6 text-center soft-shadow border border-outline-variant/30">
+                <p className="text-3xl md:text-4xl font-bold text-primary">4.9</p>
+                <p className="text-sm text-on-surface-variant mt-1">Nota Média</p>
+              </div>
+              <div className="bg-surface rounded-xl p-6 text-center soft-shadow border border-outline-variant/30">
+                <p className="text-3xl md:text-4xl font-bold text-primary">3.500+</p>
+                <p className="text-sm text-on-surface-variant mt-1">Músicas Entregues</p>
+              </div>
+              <div className="bg-surface rounded-xl p-6 text-center soft-shadow border border-outline-variant/30">
+                <p className="text-3xl md:text-4xl font-bold text-primary">6h</p>
+                <p className="text-sm text-on-surface-variant mt-1">Tempo de Entrega</p>
+              </div>
+              <div className="bg-surface rounded-xl p-6 text-center soft-shadow border border-outline-variant/30">
+                <p className="text-3xl md:text-4xl font-bold text-primary">98%</p>
+                <p className="text-sm text-on-surface-variant mt-1">Satisfação</p>
+              </div>
+            </div>
+
             <div className="relative">
-              {/* Seta Lateral Esquerda */}
               <button
                 onClick={() => scrollCarousel("left")}
                 aria-label="Voltar depoimento"
@@ -329,7 +482,6 @@ export default function Home() {
                 <Icon name="chevron_left" className="text-[46px] lg:text-[54px]" />
               </button>
 
-              {/* Seta Lateral Direita */}
               <button
                 onClick={() => scrollCarousel("right")}
                 aria-label="Avançar depoimento"
@@ -338,7 +490,6 @@ export default function Home() {
                 <Icon name="chevron_right" className="text-[46px] lg:text-[54px]" />
               </button>
 
-              {/* Carrossel Limpo com Quadros Brancos (Prontos para Fotos) */}
               <div
                 ref={carouselRef}
                 onMouseDown={handleMouseDown}
@@ -355,7 +506,7 @@ export default function Home() {
                 {printsFotos.map((print) => (
                   <div
                     key={print.id}
-                    className="snap-center shrink-0 w-[270px] sm:w-[290px] md:w-[310px] aspect-[9/16] bg-surface rounded-2xl border border-outline-variant/30 soft-shadow overflow-hidden relative group hover:shadow-xl hover:border-primary-container/40 transition-all duration-300 pointer-events-none sm:pointer-events-auto flex items-center justify-center"
+                    className="snap-center shrink-0 w-[270px] sm:w-[290px] md:w-[310px] aspect-[9/16] bg-surface rounded-2xl border border-outline-variant/30 soft-shadow overflow-hidden relative group hover:shadow-xl hover:border-primary/40 transition-all duration-300 pointer-events-none sm:pointer-events-auto flex items-center justify-center"
                   >
                     {print.imagem ? (
                       <Image
@@ -372,15 +523,69 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Dica visual de scroll no mobile */}
             <div className="flex items-center justify-center gap-2 mt-4 text-xs text-on-surface-variant md:hidden">
-              <Icon name="swipe" className="text-[16px] text-primary-container" />
+              <Icon name="swipe" className="text-[16px] text-primary" />
               <span>Deslize para ver mais fotos</span>
             </div>
           </div>
         </section>
 
-        {/* ══════════════ 4 · SEGURANÇA ══════════════ */}
+        {/* ══════════════ QUEM ESTÁ POR TRÁS DAS COMPOSIÇÕES ══════════════ */}
+        <section className="bg-surface py-10 md:py-14">
+          <div className="max-w-[1280px] mx-auto px-6">
+            <div className="max-w-2xl mx-auto text-center mb-8">
+              <h2 className="text-xl md:text-2xl font-semibold text-on-surface">
+                Quem Está Por Trás das Composições
+              </h2>
+              <p className="text-sm md:text-base text-on-surface-variant mt-2 leading-relaxed">
+                Nossas músicas são compostas com apoio de inteligência artificial —
+                mas cada etapa é conduzida por profissionais humanos, que orientam,
+                revisam e ajustam o resultado para garantir que a música saia com
+                sensibilidade e qualidade de verdade.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 md:gap-8 max-w-2xl mx-auto">
+              <div className="flex flex-col items-center text-center gap-2">
+                <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Icon name="person" filled className="text-[20px] md:text-[22px] text-primary" />
+                </div>
+                <h3 className="text-xs md:text-sm font-semibold text-on-surface">
+                  Compositor
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-snug hidden md:block">
+                  Guia a IA na letra e no estilo de cada história.
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center text-center gap-2">
+                <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Icon name="graphic_eq" filled className="text-[20px] md:text-[22px] text-primary" />
+                </div>
+                <h3 className="text-xs md:text-sm font-semibold text-on-surface">
+                  Produtor
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-snug hidden md:block">
+                  Revisa e ajusta a mixagem antes da entrega.
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center text-center gap-2">
+                <div className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Icon name="support_agent" filled className="text-[20px] md:text-[22px] text-primary" />
+                </div>
+                <h3 className="text-xs md:text-sm font-semibold text-on-surface">
+                  Atendimento
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-snug hidden md:block">
+                  Acompanha cada pedido do início ao fim.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ══════════════ 6 · SEGURANÇA (precedida pela seção "Quem Está Por Trás") ══════════════ */}
         <section id="seguranca" className="bg-surface-container py-16 md:py-24">
           <div className="max-w-[1280px] mx-auto px-6">
             <div className="text-center mb-12 md:mb-16">
@@ -394,72 +599,14 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Logos dos processadores */}
-            <div className="flex flex-wrap items-center justify-center gap-10 md:gap-16">
-              {/* Hotmart */}
-              <div className="flex flex-col items-center gap-3 opacity-75 hover:opacity-100 transition-opacity">
-                <div className="h-12 flex items-center justify-center">
-                  <svg viewBox="0 0 120 30" className="h-8 w-auto" aria-label="Hotmart">
-                    <text
-                      x="0"
-                      y="24"
-                      fontFamily="Montserrat, sans-serif"
-                      fontWeight="700"
-                      fontSize="24"
-                      fill="#89502C"
-                    >
-                      Hotmart
-                    </text>
-                  </svg>
-                </div>
-              </div>
-
-              {/* Stripe */}
-              <div className="flex flex-col items-center gap-3 opacity-75 hover:opacity-100 transition-opacity">
-                <div className="h-12 flex items-center justify-center">
-                  <svg viewBox="0 0 100 30" className="h-8 w-auto" aria-label="Stripe">
-                    <text
-                      x="0"
-                      y="24"
-                      fontFamily="Montserrat, sans-serif"
-                      fontWeight="700"
-                      fontSize="24"
-                      fill="#89502C"
-                    >
-                      Stripe
-                    </text>
-                  </svg>
-                </div>
-              </div>
-
-              {/* Cakto */}
-              <div className="flex flex-col items-center gap-3 opacity-75 hover:opacity-100 transition-opacity">
-                <div className="h-12 flex items-center justify-center">
-                  <svg viewBox="0 0 100 30" className="h-8 w-auto" aria-label="Cakto">
-                    <text
-                      x="0"
-                      y="24"
-                      fontFamily="Montserrat, sans-serif"
-                      fontWeight="700"
-                      fontSize="24"
-                      fill="#89502C"
-                    >
-                      Cakto
-                    </text>
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Selo reforço */}
-            <div className="flex items-center justify-center gap-2 mt-10 text-on-surface-variant text-sm">
+            <div className="flex items-center justify-center gap-2 text-on-surface-variant text-sm">
               <Icon name="lock" className="text-[18px] text-primary-container" />
               <span>Pix e cartão de crédito · Criptografia SSL</span>
             </div>
           </div>
         </section>
 
-        {/* ══════════════ 5 · PREÇO ══════════════ */}
+        {/* ══════════════ 7 · PREÇO ══════════════ */}
         <section id="preco" className="bg-background py-16 md:py-24">
           <div className="max-w-[1280px] mx-auto px-6">
             <div className="text-center mb-12 md:mb-16">
@@ -473,7 +620,6 @@ export default function Home() {
             </div>
 
             <div className="max-w-md mx-auto bg-surface rounded-xl soft-shadow border border-outline-variant/30 overflow-hidden">
-              {/* Cabeçalho */}
               <div className="bg-primary-container px-8 py-6 text-center">
                 <p className="text-on-primary text-sm font-semibold uppercase tracking-wider mb-1">
                   Música Personalizada
@@ -489,7 +635,6 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Inclusos */}
               <div className="px-8 py-8">
                 <ul className="flex flex-col gap-4">
                   {[
@@ -518,7 +663,6 @@ export default function Home() {
                   </p>
                 </div>
 
-                {/* CTA Unificado */}
                 <div className="mt-8">
                   <a
                     href="#preco"
@@ -533,52 +677,54 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ══════════════ 6 · DÚVIDAS ══════════════ */}
+        {/* ══════════════ 8 · DÚVIDAS ══════════════ */}
         <section id="duvidas" className="bg-surface-container py-16 md:py-24">
           <div className="max-w-[1280px] mx-auto px-6">
-            <div className="text-center mb-12 md:mb-16">
-              <h2 className="text-2xl md:text-[32px] font-semibold text-on-surface">
-                Dúvidas
-              </h2>
-            </div>
+            <div className="grid md:grid-cols-[280px_1fr] gap-8 md:gap-16">
+              <div className="md:sticky md:top-28 self-start flex flex-col gap-3">
+                <Icon
+                  name="headphones"
+                  filled
+                  className="text-[36px] text-primary-container/50"
+                />
+                <h2 className="text-2xl md:text-[32px] font-semibold text-on-surface">
+                  Dúvidas
+                </h2>
+                <p className="text-base text-on-surface-variant leading-relaxed">
+                  Tudo que você precisa saber antes de encomendar a sua música.
+                </p>
+              </div>
 
-            <div className="max-w-3xl mx-auto flex flex-col gap-4">
-              <DuvidaItem
-                question="Quais estilos musicais vocês produzem?"
-                answer="Produzimos músicas em todos os estilos: Pop, Rock, MPB, Sertanejo, Forró, Arrocha, Arrochanejo, Pagode, Jazz, Gospel, Reggae, Eletrônico e muito mais. Nossos músicos são especialistas em cada gênero."
-              />
-              <DuvidaItem
-                question="Como funcionam os prazos?"
-                answer="Após a confirmação do pagamento, você recebe sua música personalizada em até 6 horas, no e-mail cadastrado."
-              />
-              <DuvidaItem
-                question="O que recebo ao final?"
-                answer="Você recebe um arquivo MP3 de alta qualidade. Você tem 2 meses para baixar a música pelo link enviado."
-              />
-              <DuvidaItem
-                question="Posso usar a música comercialmente?"
-                answer="Sim! Você tem direitos totais sobre a música criada. Pode usar em eventos, redes sociais, campanhas de marca ou qualquer outro propósito."
-              />
+              <div className="flex flex-col">
+                <DuvidaItem
+                  isFirst
+                  question="Quais estilos musicais vocês produzem?"
+                  answer="Produzimos músicas em todos os estilos: Pop, Rock, MPB, Sertanejo, Forró, Arrocha, Arrochanejo, Pagode, Jazz, Gospel, Reggae, Eletrônico e muito mais. Nossos músicos são especialistas em cada gênero."
+                />
+                <DuvidaItem
+                  question="Como funcionam os prazos?"
+                  answer="Após a confirmação do pagamento, você recebe sua música personalizada em até 6 horas, no e-mail cadastrado."
+                />
+                <DuvidaItem
+                  question="O que recebo ao final?"
+                  answer="Você recebe um arquivo MP3 de alta qualidade. Você tem 2 meses para baixar a música pelo link enviado."
+                />
+                <DuvidaItem
+                  question="Posso usar a música comercialmente?"
+                  answer="Sim! Você tem direitos totais sobre a música criada. Pode usar em eventos, redes sociais, campanhas de marca ou qualquer outro propósito."
+                />
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* ══════════════ 7 · RODAPÉ ══════════════ */}
+      {/* ══════════════ 9 · RODAPÉ ══════════════ */}
       <footer className="bg-[#FBFBFB] w-full pt-16 pb-12 border-t border-outline-variant/30">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-outline-variant/20">
-            {/* Coluna 1 & 2: Logo + Descrição */}
             <div className="lg:col-span-2 flex flex-col gap-4">
-              <div className="flex items-center -ml-2">
-                <Image
-                  src="/LogoPrincipal.png"
-                  alt="Faz Minha Música"
-                  width={340}
-                  height={95}
-                  className="h-16 sm:h-20 md:h-24 w-auto object-contain"
-                />
-              </div>
+              <Wordmark className="text-2xl md:text-3xl" />
               <p className="text-sm text-on-surface-variant leading-relaxed max-w-sm">
                 Criamos músicas personalizadas. Cada composição é única, criada especialmente para emocionar quem você ama.
               </p>
@@ -591,8 +737,7 @@ export default function Home() {
               </a>
             </div>
 
-            {/* Coluna 3: Links Rápidos (Alinhado com a descrição) */}
-            <div className="flex flex-col gap-3 md:pt-16 lg:pt-20">
+            <div className="flex flex-col gap-3 md:pt-2 lg:pt-2">
               <h4 className="text-sm font-semibold text-on-surface uppercase tracking-wider">
                 Links Rápidos
               </h4>
@@ -615,8 +760,7 @@ export default function Home() {
               </ul>
             </div>
 
-            {/* Coluna 4: Suporte (Alinhado com a descrição) */}
-            <div className="flex flex-col gap-3 md:pt-16 lg:pt-20">
+            <div className="flex flex-col gap-3 md:pt-2 lg:pt-2">
               <h4 className="text-sm font-semibold text-on-surface uppercase tracking-wider">
                 Suporte
               </h4>
@@ -639,8 +783,7 @@ export default function Home() {
               </ul>
             </div>
 
-            {/* Coluna 5: Contato (Alinhado com a descrição) */}
-            <div className="flex flex-col gap-3 md:pt-16 lg:pt-20">
+            <div className="flex flex-col gap-3 md:pt-2 lg:pt-2">
               <h4 className="text-sm font-semibold text-on-surface uppercase tracking-wider">
                 Contato
               </h4>
@@ -656,7 +799,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Linha inferior de Copyright Centralizada */}
           <div className="pt-8 text-center text-xs text-on-surface-variant/70">
             <p>© 2026 Faz Minha Música. Todos os direitos reservados.</p>
           </div>

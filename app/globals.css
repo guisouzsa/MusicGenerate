@@ -2,27 +2,28 @@
 
 /* ── Paleta semântica ───────────────────────────────── */
 @theme inline {
-  --color-primary: #89502C;
-  --color-primary-container: #C48159;
+  --color-primary: #0B2545;
+  --color-primary-dark: #071A30;
+  --color-primary-container: #0B2545;
   --color-on-primary: #ffffff;
-  --color-on-primary-container: #481D00;
+  --color-on-primary-container: #E8EDF4;
 
-  --color-background: #FEFEFE;
-  --color-surface: #FEFEFE;
-  --color-surface-container: #F3E4D9;
-  --color-surface-dim: #dcd9d9;
+  --color-background: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-container: #F5F5F5;
+  --color-surface-dim: #E8E8E8;
 
-  --color-on-surface: #1B1C1C;
-  --color-on-surface-variant: #6B5D54;
-  --color-on-background: #1B1C1C;
+  --color-on-surface: #0A0A0A;
+  --color-on-surface-variant: #6B6B6B;
+  --color-on-background: #0A0A0A;
 
-  --color-outline: #85746b;
-  --color-outline-variant: #d7c2b8;
+  --color-outline: #D4D4D4;
+  --color-outline-variant: #E0E0E0;
 
-  --color-footer-bg: #5C3A26;
-  --color-footer-text: #F3E4D9;
+  --color-footer-bg: #0A0A0A;
+  --color-footer-text: #F5F5F5;
 
-  --color-foreground: #1B1C1C;
+  --color-foreground: #0A0A0A;
 
   --font-sans: "Montserrat", sans-serif;
 }
@@ -58,4 +59,66 @@ body {
 
 .faq-answer > div {
   overflow: hidden;
+}
+
+/* ── Navbar Flutuante ───────────────────────────────── */
+.navbar-floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+  will-change: transform;
+}
+
+.navbar-floating.is-hidden {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+
+.navbar-floating.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.navbar-floating .nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Telas maiores: navbar flutua com margem */
+@media (min-width: 768px) {
+  .navbar-floating {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .navbar-floating .nav-inner {
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--color-outline-variant) 50%, transparent);
+    box-shadow: 0 8px 32px -8px rgba(92, 58, 38, 0.12);
+    padding: 0.5rem 1rem;
+    gap: 1.5rem;
+  }
+}
+
+/* Mobile: navbar fixa no topo, sem margem lateral */
+@media (max-width: 767px) {
+  .navbar-floating {
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .navbar-floating .nav-inner {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-outline-variant);
+    padding: 0.6rem 1rem;
+  }
 }
