@@ -152,7 +152,6 @@ function DuvidaItem({
    LANDING PAGE
    ════════════════════════════════════════════════════ */
 export default function Home() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navbarVisible, setNavbarVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -189,8 +188,6 @@ export default function Home() {
     { href: "#preco", label: "Preço" },
     { href: "#duvidas", label: "Dúvidas" },
   ];
-
-  const closeMobile = () => setMobileMenuOpen(false);
 
   const [isMouseDown, setIsMouseDown] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -235,70 +232,47 @@ export default function Home() {
     { id: 6, imagem: "" },
   ];
 
+  const parceirosPagamento = ["Hotmart", "Stripe", "Cakto"];
+
   return (
     <>
-      {/* ══════════════ NAVBAR FLUTUANTE ══════════════ */}
+      {/* ══════════════ NAVBAR FLUTUANTE — sempre com os links visíveis, sem hambúrguer ══════════════ */}
       <nav
         ref={navbarRef}
         className={`navbar-floating ${navbarVisible ? "is-visible" : "is-hidden"}`}
       >
-        <div className="nav-inner flex items-center justify-between px-6 py-4 md:px-8 md:py-5">
+        <div className="nav-inner flex items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8 md:py-5">
           {/* Logo em texto */}
-          <a href="#" className="flex items-center select-none">
-            <Wordmark className="text-xl sm:text-2xl" />
+          <a href="#" className="flex items-center shrink-0 select-none">
+            <Wordmark className="text-base sm:text-xl md:text-2xl" />
           </a>
 
-          <div className="hidden md:flex items-center gap-5">
+          {/* Links — sempre visíveis, com scroll horizontal em telas pequenas */}
+          <div
+            className="flex items-center gap-3 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar min-w-0"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
-                className="text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors"
+                className="text-[11px] sm:text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
               >
                 {l.label}
               </a>
             ))}
           </div>
 
+          {/* CTA — reduzido para caber junto dos links em qualquer tela */}
           <a
             href="#preco"
-            className="hidden md:inline-flex bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-4 py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
+            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-[11px] sm:text-xs font-semibold tracking-wide px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
           >
-            Criar Minha Música
+            <Icon name="music_note" className="text-[14px] sm:text-[16px]" />
+            <span className="hidden xs:inline sm:inline">Criar Minha Música</span>
+            <span className="xs:hidden sm:hidden">Criar</span>
           </a>
-
-          <button
-            className="md:hidden text-primary cursor-pointer"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label="Abrir menu"
-          >
-            <Icon name={mobileMenuOpen ? "close" : "menu"} className="text-[28px]" />
-          </button>
         </div>
-
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-surface border-b border-outline-variant/40 absolute w-full">
-            <div className="flex flex-col p-4 gap-3">
-              {navLinks.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  onClick={closeMobile}
-                  className="text-sm font-semibold tracking-wide text-on-surface-variant py-2"
-                >
-                  {l.label}
-                </a>
-              ))}
-              <a
-                href="#preco"
-                onClick={closeMobile}
-                className="bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-4 py-2.5 rounded-lg text-center"
-              >
-                Criar Minha Música
-              </a>
-            </div>
-          </div>
-        )}
       </nav>
 
       <main className="pt-20 md:pt-24">
@@ -425,7 +399,8 @@ export default function Home() {
                 </h3>
                 <p className="text-base text-on-surface-variant leading-relaxed">
                   Você recebe o MP3 em alta qualidade direto no e-mail em até 6
-                  horas, pronto pra ouvir, baixar e presentear.
+                  horas, pronto pra ouvir, baixar e presentear. A partir da
+                  entrega, a música é sua — para sempre.
                 </p>
               </div>
             </div>
@@ -585,21 +560,34 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ══════════════ 6 · SEGURANÇA (precedida pela seção "Quem Está Por Trás") ══════════════ */}
+        {/* ══════════════ 6 · SEGURANÇA / PAGAMENTO ══════════════ */}
         <section id="seguranca" className="bg-surface-container py-16 md:py-24">
           <div className="max-w-[1280px] mx-auto px-6">
-            <div className="text-center mb-12 md:mb-16">
+            <div className="text-center mb-10 md:mb-12">
               <h2 className="text-2xl md:text-[32px] font-semibold text-on-surface">
                 Pagamento Seguro
               </h2>
               <p className="text-base text-on-surface-variant mt-3 max-w-2xl mx-auto leading-relaxed">
                 Seu pagamento é processado por plataformas reconhecidas
-                mundialmente, com criptografia de ponta a ponta. Não armazenamos
-                dados do seu cartão.
+                mundialmente — Hotmart, Stripe e Cakto — com criptografia de
+                ponta a ponta. Não armazenamos dados do seu cartão.
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-on-surface-variant text-sm">
+            {/* Selos das plataformas de pagamento */}
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+              {parceirosPagamento.map((nome) => (
+                <span
+                  key={nome}
+                  className="inline-flex items-center gap-2 bg-surface border border-outline-variant/40 rounded-full px-4 py-2 text-sm font-semibold text-on-surface-variant"
+                >
+                  <Icon name="verified" filled className="text-[16px] text-primary-container" />
+                  {nome}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-center gap-2 text-on-surface-variant text-sm mb-10">
               <Icon name="lock" className="text-[18px] text-primary-container" />
               <span>Pix e cartão de crédito · Criptografia SSL</span>
             </div>
@@ -619,58 +607,83 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="max-w-md mx-auto bg-surface rounded-xl soft-shadow border border-outline-variant/30 overflow-hidden">
-              <div className="bg-primary-container px-8 py-6 text-center">
-                <p className="text-on-primary text-sm font-semibold uppercase tracking-wider mb-1">
-                  Música Personalizada
-                </p>
-                <div className="flex items-baseline justify-center gap-1">
-                  <span className="text-on-primary text-[32px] md:text-[48px] font-bold">
-                    R$&nbsp;47
-                  </span>
-                  <span className="text-on-primary text-xl md:text-2xl font-bold">,90</span>
-                </div>
-                <p className="text-on-primary/80 text-xs mt-1">
-                  pagamento único · Pix ou cartão
-                </p>
-              </div>
+            <div className="relative max-w-md mx-auto">
+              {/* brilho suave e único por trás do card — chama atenção sem exagero */}
+              <div
+                aria-hidden="true"
+                className="price-card-glow absolute -inset-4 rounded-[2rem] bg-primary-container/25 blur-2xl"
+              />
 
-              <div className="px-8 py-8">
-                <ul className="flex flex-col gap-4">
-                  {[
-                    "Música exclusiva em MP3 (320kbps)",
-                    "Letra personalizada com a sua história",
-                    "Capa artística da canção",
-                    "Entrega em até 6 horas por e-mail",
-                    "1 revisão gratuita",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <Icon
-                        name="check_circle"
-                        filled
-                        className="text-primary-container text-[22px] mt-0.5"
-                      />
-                      <span className="text-base text-on-surface">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-6 p-4 bg-surface-container rounded-lg flex items-center gap-3">
-                  <Icon name="verified_user" filled className="text-primary text-[28px]" />
-                  <p className="text-sm text-on-surface-variant">
-                    <strong className="text-on-surface">Garantia:</strong> não
-                    curtiu o resultado? Devolvemos seu dinheiro em até 7 dias.
+              <div className="relative bg-surface rounded-xl soft-shadow border border-outline-variant/30 overflow-hidden price-card-ring">
+                <div className="bg-primary-container px-8 py-6 text-center">
+                  <p className="text-on-primary text-sm font-semibold uppercase tracking-wider mb-1">
+                    Música Personalizada
+                  </p>
+                  <div className="flex items-baseline justify-center gap-1">
+                    <span className="text-on-primary text-[32px] md:text-[48px] font-bold">
+                      R$&nbsp;47
+                    </span>
+                    <span className="text-on-primary text-xl md:text-2xl font-bold">,90</span>
+                  </div>
+                  <p className="text-on-primary/80 text-xs mt-1">
+                    pagamento único · Pix ou cartão
                   </p>
                 </div>
 
-                <div className="mt-8">
-                  <a
-                    href="#preco"
-                    className="w-full bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-8 py-4 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <Icon name="music_note" className="text-[20px]" />
-                    Criar Minha Música
-                  </a>
+                <div className="px-8 py-8">
+                  <ul className="flex flex-col gap-4">
+                    {[
+                      "Música exclusiva em MP3 (320kbps)",
+                      "Letra personalizada com a sua história",
+                      "Capa artística da canção",
+                      "Entrega em até 6 horas por e-mail",
+                      "1 revisão gratuita",
+                      "Direitos totais sobre a música após a entrega",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-3">
+                        <Icon
+                          name="check_circle"
+                          filled
+                          className="text-primary-container text-[22px] mt-0.5"
+                        />
+                        <span className="text-base text-on-surface">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-6 p-4 bg-surface-container rounded-lg flex items-center gap-3">
+                    <Icon name="verified_user" filled className="text-primary text-[28px]" />
+                    <p className="text-sm text-on-surface-variant">
+                      <strong className="text-on-surface">Garantia:</strong> não
+                      curtiu o resultado? Devolvemos seu dinheiro em até 7 dias.
+                    </p>
+                  </div>
+
+                  <div className="mt-4 p-4 bg-primary-container/10 rounded-lg flex items-start gap-3">
+                    <Icon name="lightbulb" filled className="text-primary-container text-[24px] mt-0.5" />
+                    <p className="text-sm text-on-surface-variant">
+                      <strong className="text-on-surface">Dica:</strong> quanto
+                      mais detalhes e memórias você compartilhar no quiz, mais
+                      pessoal e emocionante fica a letra da sua música.
+                    </p>
+                  </div>
+
+                  <div className="mt-8">
+                    <a
+                      href="#preco"
+                      className="w-full bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-8 py-4 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <Icon name="music_note" className="text-[20px]" />
+                      Criar Minha Música
+                    </a>
+                  </div>
+
+                  <p className="text-center text-xs text-on-surface-variant mt-4">
+                    Ficou com alguma dúvida?{" "}
+                    <a href="#duvidas" className="text-primary font-semibold hover:underline">
+                      Veja as perguntas frequentes
+                    </a>
+                  </p>
                 </div>
               </div>
             </div>
@@ -707,12 +720,41 @@ export default function Home() {
                 />
                 <DuvidaItem
                   question="O que recebo ao final?"
-                  answer="Você recebe um arquivo MP3 de alta qualidade. Você tem 2 meses para baixar a música pelo link enviado."
+                  answer="Você recebe um arquivo MP3 de alta qualidade. A música é entregue e passa a ser inteiramente sua — o link de download fica disponível por 2 meses, então recomendamos baixar e guardar o arquivo assim que receber."
                 />
                 <DuvidaItem
                   question="Posso usar a música comercialmente?"
-                  answer="Sim! Você tem direitos totais sobre a música criada. Pode usar em eventos, redes sociais, campanhas de marca ou qualquer outro propósito."
+                  answer="Sim! Assim que a música é entregue, você tem direitos totais sobre ela. Pode usar em eventos, redes sociais, campanhas de marca ou qualquer outro propósito, sem restrição de prazo."
                 />
+                <DuvidaItem
+                  question="Preciso saber cantar ou tocar algum instrumento?"
+                  answer="Não! Você só precisa responder o quiz contando a história, o estilo e as memórias que quer eternizar. A composição, os vocais e a produção ficam por nossa conta."
+                />
+                <DuvidaItem
+                  question="E se eu não gostar de algo específico na música?"
+                  answer="Cada pedido inclui 1 revisão gratuita. Você nos conta o que gostaria de ajustar — letra, ritmo ou interpretação — e produzimos uma nova versão."
+                />
+                <DuvidaItem
+                  question="Como escolho o estilo musical ideal?"
+                  answer="No quiz você escolhe entre os gêneros disponíveis e pode citar artistas ou músicas de referência. Isso ajuda nossos compositores a acertar o tom e a sonoridade da sua história."
+                />
+                <DuvidaItem
+                  question="Vocês guardam os dados do meu pagamento?"
+                  answer="Não. O pagamento é processado diretamente pelas plataformas Hotmart, Stripe ou Cakto, com criptografia SSL de ponta a ponta. Não temos acesso nem armazenamos dados do seu cartão."
+                />
+              </div>
+
+              <div className="md:col-start-2 mt-2">
+                <p className="text-sm text-on-surface-variant">
+                  Não encontrou o que procurava?{" "}
+                  <a
+                    href="mailto:contato@fazminhamusica.com.br"
+                    className="text-primary font-semibold hover:underline"
+                  >
+                    Mande sua pergunta pra gente
+                  </a>{" "}
+                  — respondemos rapidinho.
+                </p>
               </div>
             </div>
           </div>
@@ -743,17 +785,26 @@ export default function Home() {
               </h4>
               <ul className="flex flex-col gap-2.5 text-sm text-on-surface-variant">
                 <li>
-                  <a href="#" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/?utm_source=www.google.com"
+                    className="hover:text-primary transition-colors"
+                  >
                     Início
                   </a>
                 </li>
                 <li>
-                  <a href="#preco" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/quiz?utm_source=www.google.com"
+                    className="hover:text-primary transition-colors"
+                  >
                     Criar Música
                   </a>
                 </li>
                 <li>
-                  <a href="#preco" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/precos?utm_source=www.google.com"
+                    className="hover:text-primary transition-colors"
+                  >
                     Preços
                   </a>
                 </li>
@@ -766,17 +817,26 @@ export default function Home() {
               </h4>
               <ul className="flex flex-col gap-2.5 text-sm text-on-surface-variant">
                 <li>
-                  <a href="#duvidas" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/?utm_source=www.google.com#faq"
+                    className="hover:text-primary transition-colors"
+                  >
                     FAQ
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/termos?utm_source=www.google.com"
+                    className="hover:text-primary transition-colors"
+                  >
                     Termos
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-primary transition-colors">
+                  <a
+                    href="https://www.fazminhamusica.com/privacidade?utm_source=www.google.com"
+                    className="hover:text-primary transition-colors"
+                  >
                     Privacidade
                   </a>
                 </li>
@@ -804,6 +864,31 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <style jsx global>{`
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .price-card-glow {
+          animation: priceGlowPulse 4.5s ease-in-out infinite;
+        }
+        @keyframes priceGlowPulse {
+          0%,
+          100% {
+            opacity: 0.35;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.6;
+            transform: scale(1.04);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .price-card-glow {
+            animation: none;
+          }
+        }
+      `}</style>
     </>
   );
 }
