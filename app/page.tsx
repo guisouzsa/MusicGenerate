@@ -52,17 +52,17 @@ function HeroEqualizer() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] md:h-[180px] overflow-hidden"
+      className="hero-eq-wrap pointer-events-none absolute inset-x-0 bottom-0 h-[64px] sm:h-[110px] md:h-[180px] overflow-hidden"
       style={{
         maskImage: "linear-gradient(to top, black, transparent)",
         WebkitMaskImage: "linear-gradient(to top, black, transparent)",
       }}
     >
-      <div className="flex items-end justify-center gap-[3px] md:gap-1 h-full w-full px-2">
+      <div className="flex items-end justify-center gap-[2px] sm:gap-[3px] md:gap-1 h-full w-full px-2">
         {EQ_HEIGHTS.map((h, i) => (
           <span
             key={i}
-            className="eq-bar w-[3px] md:w-[4px] rounded-full bg-primary/15"
+            className="eq-bar w-[2px] sm:w-[3px] md:w-[4px] rounded-full bg-primary/10 sm:bg-primary/15"
             style={
               {
                 "--eq-h": `${h}%`,
@@ -91,6 +91,13 @@ function HeroEqualizer() {
           50% {
             transform: scaleY(1);
             opacity: 1;
+          }
+        }
+        /* Menos barras e mais espaçadas no mobile — evita a poluição visual */
+        @media (max-width: 639px) {
+          .hero-eq-wrap .eq-bar:nth-child(3n + 2),
+          .hero-eq-wrap .eq-bar:nth-child(3n + 3) {
+            display: none;
           }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -241,36 +248,36 @@ export default function Home() {
         ref={navbarRef}
         className={`navbar-floating ${navbarVisible ? "is-visible" : "is-hidden"}`}
       >
-        <div className="nav-inner flex items-center justify-between gap-2 sm:gap-4 px-4 py-3 md:px-8 md:py-5">
-          {/* Logo em texto */}
-          <a href="#" className="flex items-center shrink-0 select-none">
-            <Wordmark className="text-base sm:text-xl md:text-2xl" />
+        <div className="nav-inner flex items-center justify-between gap-2 sm:gap-4 px-3 py-3 sm:px-4 md:px-8 md:py-5">
+          {/* Logo — escondida no mobile para dar espaço aos links e ao botão */}
+          <a href="#" className="hidden sm:flex items-center shrink-0 select-none">
+            <Wordmark className="text-xl md:text-2xl" />
           </a>
 
           {/* Links — sempre visíveis, com scroll horizontal em telas pequenas */}
           <div
-            className="flex items-center gap-3 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar min-w-0"
+            className="flex items-center gap-4 sm:gap-4 md:gap-5 overflow-x-auto no-scrollbar min-w-0 flex-1 sm:flex-none"
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           >
             {navLinks.map((l) => (
               <a
                 key={l.href}
                 href={l.href}
-                className="text-[11px] sm:text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
+                className="text-xs sm:text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
               >
                 {l.label}
               </a>
             ))}
           </div>
 
-          {/* CTA — reduzido para caber junto dos links em qualquer tela */}
+          {/* CTA — compacto no mobile, mas com tamanho legível */}
           <a
             href="#preco"
-            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-[11px] sm:text-xs font-semibold tracking-wide px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
+            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-xs sm:text-sm font-semibold tracking-wide px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
           >
-            <Icon name="music_note" className="text-[14px] sm:text-[16px]" />
-            <span className="hidden xs:inline sm:inline">Criar Minha Música</span>
-            <span className="xs:hidden sm:hidden">Criar</span>
+            <Icon name="music_note" className="text-[16px]" />
+            <span>Criar</span>
+            <span className="hidden sm:inline"> Minha Música</span>
           </a>
         </div>
       </nav>
@@ -278,19 +285,19 @@ export default function Home() {
       <main className="pt-20 md:pt-24">
         {/* ══════════════ 1 · HERO ══════════════ */}
         <section className="relative bg-background overflow-hidden">
-          <div className="max-w-[1280px] mx-auto px-6 py-16 md:py-28 relative z-10">
-            <div className="flex flex-col gap-6 max-w-2xl">
-              <h1 className="font-display text-[34px] md:text-[56px] font-bold leading-[1.08] tracking-tight text-on-surface">
+          <div className="max-w-[1280px] mx-auto px-6 pt-14 pb-24 sm:py-20 md:py-28 relative z-10">
+            <div className="flex flex-col gap-5 sm:gap-6 max-w-2xl">
+              <h1 className="font-display text-[30px] sm:text-[38px] md:text-[56px] font-bold leading-[1.15] sm:leading-[1.08] tracking-tight text-on-surface">
                 Transforme sentimentos
                 <br className="hidden md:block" /> em uma música{" "}
                 <span className="text-primary-container">única.</span>
               </h1>
-              <p className="text-lg text-on-surface-variant max-w-lg leading-relaxed">
+              <p className="text-base sm:text-lg text-on-surface-variant max-w-lg leading-relaxed">
                 Presenteie quem você ama com uma canção feita sob medida —
                 composta e produzida exclusivamente para contar a história de
                 vocês.
               </p>
-              <div className="pt-2">
+              <div className="pt-3 sm:pt-2">
                 <a
                   href="#preco"
                   className="inline-flex items-center gap-2 bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-8 py-4 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
@@ -591,6 +598,17 @@ export default function Home() {
               <Icon name="lock" className="text-[18px] text-primary-container" />
               <span>Pix e cartão de crédito · Criptografia SSL</span>
             </div>
+
+            {/* A música é sua, para sempre */}
+            <div className="max-w-xl mx-auto flex items-start gap-3 bg-surface border border-outline-variant/30 rounded-xl p-5">
+              <Icon name="favorite" filled className="text-primary text-[22px] mt-0.5 shrink-0" />
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                <strong className="text-on-surface">A música é sua:</strong>{" "}
+                depois da entrega, o arquivo é 100% seu — sem restrição de uso
+                ou prazo de posse. Você pode ouvir, baixar e compartilhar como
+                quiser.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -660,12 +678,6 @@ export default function Home() {
                   </div>
 
                   <div className="mt-4 p-4 bg-primary-container/10 rounded-lg flex items-start gap-3">
-                    <Icon name="lightbulb" filled className="text-primary-container text-[24px] mt-0.5" />
-                    <p className="text-sm text-on-surface-variant">
-                      <strong className="text-on-surface">Dica:</strong> quanto
-                      mais detalhes e memórias você compartilhar no quiz, mais
-                      pessoal e emocionante fica a letra da sua música.
-                    </p>
                   </div>
 
                   <div className="mt-8">
