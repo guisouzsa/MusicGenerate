@@ -52,17 +52,17 @@ function HeroEqualizer() {
   return (
     <div
       aria-hidden="true"
-      className="hero-eq-wrap pointer-events-none absolute inset-x-0 bottom-0 h-[64px] sm:h-[110px] md:h-[180px] overflow-hidden"
+      className="hero-eq-wrap pointer-events-none absolute inset-x-0 bottom-0 h-[100px] sm:h-[130px] md:h-[180px] overflow-hidden"
       style={{
         maskImage: "linear-gradient(to top, black, transparent)",
         WebkitMaskImage: "linear-gradient(to top, black, transparent)",
       }}
     >
-      <div className="flex items-end justify-center gap-[2px] sm:gap-[3px] md:gap-1 h-full w-full px-2">
+      <div className="flex items-end justify-center gap-[3px] md:gap-1 h-full w-full px-2">
         {EQ_HEIGHTS.map((h, i) => (
           <span
             key={i}
-            className="eq-bar w-[2px] sm:w-[3px] md:w-[4px] rounded-full bg-primary/10 sm:bg-primary/15"
+            className="eq-bar w-[3px] md:w-[4px] rounded-full bg-primary/15"
             style={
               {
                 "--eq-h": `${h}%`,
@@ -91,13 +91,6 @@ function HeroEqualizer() {
           50% {
             transform: scaleY(1);
             opacity: 1;
-          }
-        }
-        /* Menos barras e mais espaçadas no mobile — evita a poluição visual */
-        @media (max-width: 639px) {
-          .hero-eq-wrap .eq-bar:nth-child(3n + 2),
-          .hero-eq-wrap .eq-bar:nth-child(3n + 3) {
-            display: none;
           }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -263,7 +256,7 @@ export default function Home() {
               <a
                 key={l.href}
                 href={l.href}
-                className="text-xs sm:text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
+                className="text-sm font-semibold tracking-wide text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap shrink-0"
               >
                 {l.label}
               </a>
@@ -273,7 +266,7 @@ export default function Home() {
           {/* CTA — compacto no mobile, mas com tamanho legível */}
           <a
             href="#preco"
-            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-xs sm:text-sm font-semibold tracking-wide px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
+            className="shrink-0 inline-flex items-center gap-1.5 bg-primary-container text-on-primary text-sm font-semibold tracking-wide px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:opacity-90 active:scale-[0.97] transition-all duration-200"
           >
             <Icon name="music_note" className="text-[16px]" />
             <span>Criar</span>
@@ -285,7 +278,7 @@ export default function Home() {
       <main className="pt-20 md:pt-24">
         {/* ══════════════ 1 · HERO ══════════════ */}
         <section className="relative bg-background overflow-hidden">
-          <div className="max-w-[1280px] mx-auto px-6 pt-14 pb-24 sm:py-20 md:py-28 relative z-10">
+          <div className="max-w-[1280px] mx-auto px-6 pt-14 pb-32 sm:pb-36 md:py-28 relative z-10">
             <div className="flex flex-col gap-5 sm:gap-6 max-w-2xl">
               <h1 className="font-display text-[30px] sm:text-[38px] md:text-[56px] font-bold leading-[1.15] sm:leading-[1.08] tracking-tight text-on-surface">
                 Transforme sentimentos
@@ -678,6 +671,12 @@ export default function Home() {
                   </div>
 
                   <div className="mt-4 p-4 bg-primary-container/10 rounded-lg flex items-start gap-3">
+                    <Icon name="lightbulb" filled className="text-primary-container text-[24px] mt-0.5" />
+                    <p className="text-sm text-on-surface-variant">
+                      <strong className="text-on-surface">Dica:</strong> quanto
+                      mais detalhes e memórias você compartilhar no quiz, mais
+                      pessoal e emocionante fica a letra da sua música.
+                    </p>
                   </div>
 
                   <div className="mt-8">
